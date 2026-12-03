@@ -47,8 +47,12 @@ RUN set -eux; \
 # Basic live-session account and graphical boot. This is a temporary
 # test-session configuration, not an installed-system account.
 RUN set -eux; \
-    id liveuser >/dev/null 2>&1 || useradd --create-home --shell /bin/bash liveuser; \
+    id liveuser >/dev/null 2>&1 || \
+      useradd --create-home --shell /bin/bash liveuser; \
     usermod -aG wheel liveuser; \
+    usermod --home /var/home/liveuser liveuser; \
+    install -d -o liveuser -g liveuser -m 0750 /var/home/liveuser; \
+    chown -R liveuser:liveuser /var/home/liveuser; \
     passwd -d liveuser; \
     install -d -m 0755 /etc/sddm.conf.d; \
     printf '%s\n' \
@@ -62,11 +66,15 @@ RUN set -eux; \
       > /etc/sudoers.d/90-liveuser; \
     chmod 0440 /etc/sudoers.d/90-liveuser; \
     systemctl enable sddm.service; \
-    systemctl set-default graphical.target
+    systemctl set-default graphical.target; \
+    systemctl mask bootloader-update.service
 
 # informational
 RUN set -eux; \
     find /usr/share/wayland-sessions /usr/share/xsessions \
-      -maxdepth 1 -type f -name '*.desktop' -print 2>/dev/null || true
+      -maxdepth 1 -type f -name '*.desktop' -print 2>/dev/null || true \
+    getent passwd liveuser; \
+    stat -c '%U:%G %a %n' /var/home /var/home/liveuser; \
+    test -w /var/home/liveuser
 
 COPY iso.yaml /usr/lib/bootc-image-builder/iso.yaml
