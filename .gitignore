@@ -1,0 +1,4 @@
+output/
+*.iso
+*.sha256
+*.log
