@@ -35,7 +35,7 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "image=${{ inputs.base_image }}" >> "$GITHUB_OUTPUT"
           else
-            echo "image=ghcr.io/butrelinux/lts:latest" >> "$GITHUB_OUTPUT"
+            echo "image=ghcr.io/butrelinux/live:latest" >> "$GITHUB_OUTPUT"
           fi
       - name: Free runner disk space
         shell: bash
