@@ -71,10 +71,19 @@ RUN set -eux; \
 
 # informational
 RUN set -eux; \
-    find /usr/share/wayland-sessions /usr/share/xsessions \
-      -maxdepth 1 -type f -name '*.desktop' -print 2>/dev/null || true \
+    echo "=== Account ==="; \
     getent passwd liveuser; \
-    stat -c '%U:%G %a %n' /var/home /var/home/liveuser; \
-    test -w /var/home/liveuser
+    id liveuser; \
+    echo "=== Directory ownership ==="; \
+    stat -c '%n uid=%u gid=%g mode=%a type=%F' \
+      /var /var/home /var/home/liveuser; \
+    echo "=== Home symlinks ==="; \
+    ls -ld /home /home/liveuser; \
+    readlink -f /home; \
+    echo "=== SELinux contexts ==="; \
+    ls -ldZ /var/home /var/home/liveuser; \
+    echo "=== Access as liveuser ==="; \
+    runuser -u liveuser -- sh -c \
+      'id; test -x /var/home/liveuser; test -r /var/home/liveuser; test -w /var/home/liveuser; echo "Home access OK"'
 
 COPY iso.yaml /usr/lib/bootc-image-builder/iso.yaml
