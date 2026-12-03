@@ -49,6 +49,7 @@ RUN set -eux; \
 RUN set -eux; \
     id liveuser >/dev/null 2>&1 || useradd --create-home --shell /bin/bash liveuser; \
     usermod -aG wheel liveuser; \
+    passwd -d liveuser; \
     install -d -m 0755 /etc/sddm.conf.d; \
     printf '%s\n' \
       '[Autologin]' \
@@ -62,5 +63,10 @@ RUN set -eux; \
     chmod 0440 /etc/sudoers.d/90-liveuser; \
     systemctl enable sddm.service; \
     systemctl set-default graphical.target
+
+# informational
+RUN set -eux; \
+    find /usr/share/wayland-sessions /usr/share/xsessions \
+      -maxdepth 1 -type f -name '*.desktop' -print 2>/dev/null || true
 
 COPY iso.yaml /usr/lib/bootc-image-builder/iso.yaml
