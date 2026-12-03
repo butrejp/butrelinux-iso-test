@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # This repository builds a derived live-media image
-ARG BASE_IMAGE=ghcr.io/butrelinux/lts:latest
+ARG BASE_IMAGE=ghcr.io/butrelinux/live:latest
 FROM ${BASE_IMAGE}
 
 USER 0

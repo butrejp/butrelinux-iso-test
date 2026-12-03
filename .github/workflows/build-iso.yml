@@ -6,7 +6,7 @@ on:
       base_image:
         description: "ButreLinux bootc image to use"
         required: true
-        default: "ghcr.io/butrelinux/lts:latest"
+        default: "ghcr.io/butrelinux/live:latest"
   push:
     branches: [main]
     paths:
@@ -122,7 +122,7 @@ jobs:
             --runroot /run/podman-overlay \
             --storage-driver overlay \
             push "${TITANOBOA_IMAGE}"
-            
+
       - name: Make image available to Titanoboa
         run: |
           sudo podman pull "${TITANOBOA_IMAGE}"
