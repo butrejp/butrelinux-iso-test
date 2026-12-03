@@ -123,6 +123,9 @@ jobs:
             --storage-driver overlay \
             push "${TITANOBOA_IMAGE}"
 
+      - name: Make image available to Titanoboa
+        run: |
+          sudo podman pull "${TITANOBOA_IMAGE}"
 
       - name: Assemble bootable ISO with Titanoboa
         id: iso
