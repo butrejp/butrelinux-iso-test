@@ -38,10 +38,11 @@ jobs:
             echo "image=ghcr.io/butrelinux/lts:latest" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install Podman
+      - name: Prepare isolated Podman storage
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y podman
+          sudo mkdir -p /var/tmp/podman-vfs /run/podman-vfs
+          sudo chmod 755 /var/tmp/podman-vfs /run/podman-vfs
 
       - name: Authenticate Podman to GHCR
         env:
@@ -49,25 +50,37 @@ jobs:
         shell: bash
         run: |
           printf '%s' "$GH_TOKEN" |
-            sudo podman --storage-driver=vfs login ghcr.io \
-              --username "${GITHUB_ACTOR}" \
-              --password-stdin
+            sudo podman \
+              --root /var/tmp/podman-vfs \
+              --runroot /run/podman-vfs \
+              --storage-driver vfs \
+              login ghcr.io \
+                --username "${GITHUB_ACTOR}" \
+                --password-stdin
 
       - name: Build and publish flattened live image
         env:
           BASE_IMAGE: ${{ steps.base.outputs.image }}
         shell: bash
         run: |
-          sudo podman --storage-driver=vfs build \
-            --squash-all \
-            --format oci \
-            --file Containerfile \
-            --build-arg "BASE_IMAGE=${BASE_IMAGE}" \
-            --tag "${TITANOBOA_IMAGE}" \
-            .
+          sudo podman \
+            --root /var/tmp/podman-vfs \
+            --runroot /run/podman-vfs \
+            --storage-driver vfs \
+            build \
+              --squash-all \
+              --format oci \
+              --file Containerfile \
+              --build-arg "BASE_IMAGE=${BASE_IMAGE}" \
+              --tag "${TITANOBOA_IMAGE}" \
+              .
 
-          sudo podman --storage-driver=vfs push \
-            "${TITANOBOA_IMAGE}"
+          sudo podman \
+            --root /var/tmp/podman-vfs \
+            --runroot /run/podman-vfs \
+            --storage-driver vfs \
+            push "${TITANOBOA_IMAGE}"
+
 
       - name: Assemble bootable ISO with Titanoboa
         id: iso
