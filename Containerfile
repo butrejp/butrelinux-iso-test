@@ -44,27 +44,12 @@ RUN set -eux; \
       /boot/efi/EFI/BOOT/BOOTX64.EFI
     
 
-# Basic live-session account and graphical boot. This is a temporary
-# test-session configuration, not an installed-system account.
 RUN set -eux; \
-    id liveuser >/dev/null 2>&1 || \
-      useradd --create-home --shell /bin/bash liveuser; \
-    usermod -aG wheel liveuser; \
-    usermod --home /var/home/liveuser liveuser; \
-    install -d -o liveuser -g liveuser -m 0750 /var/home/liveuser; \
-    chown -R liveuser:liveuser /var/home/liveuser; \
-    passwd -d liveuser; \
-    install -d -m 0755 /etc/sddm.conf.d; \
-    printf '%s\n' \
-      '[Autologin]' \
-      'User=liveuser' \
-      'Session=plasma.desktop' \
-      'Relogin=false' \
-      > /etc/sddm.conf.d/90-live.conf; \
-    install -d -m 0755 /etc/sudoers.d; \
-    printf '%s\n' 'liveuser ALL=(ALL) NOPASSWD: ALL' \
-      > /etc/sudoers.d/90-liveuser; \
-    chmod 0440 /etc/sudoers.d/90-liveuser; \
+    dnf -y install livesys-scripts; \
+    printf '%s\n' 'livesys_session=kde' \
+      > /etc/sysconfig/livesys; \
+    systemctl enable livesys.service; \
+    systemctl enable livesys-late.service; \
     systemctl enable sddm.service; \
     systemctl set-default graphical.target; \
     systemctl mask bootloader-update.service
