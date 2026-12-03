@@ -54,11 +54,15 @@ jobs:
           echo "Disk space after cleanup:"
           df -h /
 
-      - name: Prepare isolated Podman storage
-        shell: bash
+      - name: Install Podman
         run: |
-          sudo mkdir -p /var/tmp/podman-vfs /run/podman-vfs
-          sudo chmod 755 /var/tmp/podman-vfs /run/podman-vfs
+          sudo apt-get update
+          sudo apt-get install -y podman
+
+      - name: Prepare isolated Podman storage
+        run: |
+          sudo mkdir -p /var/tmp/podman-overlay /run/podman-overlay
+          sudo chmod 755 /var/tmp/podman-overlay /run/podman-overlay
 
       - name: Authenticate Podman to GHCR
         env:
@@ -67,51 +71,44 @@ jobs:
         run: |
           printf '%s' "$GH_TOKEN" |
             sudo podman \
-              --root /var/tmp/podman-vfs \
-              --runroot /run/podman-vfs \
-              --storage-driver vfs \
+              --root /var/tmp/podman-overlay \
+              --runroot /run/podman-overlay \
+              --storage-driver overlay \
               login ghcr.io \
                 --username "${GITHUB_ACTOR}" \
                 --password-stdin
 
-      - name: Check Podman storage usage
-        run: |
-          sudo df -h /var/tmp
-          sudo du -sh /var/tmp/podman-vfs || true
-
-      - name: Diagnose runner storage
-        shell: bash
-        run: |
-          echo "=== Filesystem capacity ==="
-          df -h /
-          echo "=== Inode capacity ==="
-          df -i /
-          echo "=== Podman storage configuration ==="
-          sudo podman \
-            --root /var/tmp/podman-vfs \
-            --runroot /run/podman-vfs \
-            --storage-driver vfs \
-            info --debug
-
       - name: Pull upstream image
         env:
           BASE_IMAGE: ${{ steps.base.outputs.image }}
+        shell: bash
         run: |
           sudo podman \
-            --root /var/tmp/podman-vfs \
-            --runroot /run/podman-vfs \
-            --storage-driver vfs \
+            --root /var/tmp/podman-overlay \
+            --runroot /run/podman-overlay \
+            --storage-driver overlay \
             pull "$BASE_IMAGE"
-            
+
+      - name: Check storage after pull
+        shell: bash
+        run: |
+          sudo podman \
+            --root /var/tmp/podman-overlay \
+            --runroot /run/podman-overlay \
+            --storage-driver overlay \
+            info --format '{{.Store.GraphDriverName}}'
+          df -h /
+          df -i /
+
       - name: Build and publish flattened live image
         env:
           BASE_IMAGE: ${{ steps.base.outputs.image }}
         shell: bash
         run: |
           sudo podman \
-            --root /var/tmp/podman-vfs \
-            --runroot /run/podman-vfs \
-            --storage-driver vfs \
+            --root /var/tmp/podman-overlay \
+            --runroot /run/podman-overlay \
+            --storage-driver overlay \
             build \
               --squash-all \
               --format oci \
@@ -121,9 +118,9 @@ jobs:
               .
 
           sudo podman \
-            --root /var/tmp/podman-vfs \
-            --runroot /run/podman-vfs \
-            --storage-driver vfs \
+            --root /var/tmp/podman-overlay \
+            --runroot /run/podman-overlay \
+            --storage-driver overlay \
             push "${TITANOBOA_IMAGE}"
 
 
