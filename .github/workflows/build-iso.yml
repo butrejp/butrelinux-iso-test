@@ -122,7 +122,13 @@ jobs:
             --runroot /run/podman-overlay \
             --storage-driver overlay \
             push "${TITANOBOA_IMAGE}"
-
+            
+      - name: Verify liveuser ownership in published image
+        run: |
+          sudo podman run --rm \
+            --entrypoint /bin/sh \
+            "${TITANOBOA_IMAGE}" \
+            -c 'getent passwd liveuser; stat -c "%u:%g %a %n" /var/home/liveuser'
       - name: Make image available to Titanoboa
         run: |
           sudo podman pull "${TITANOBOA_IMAGE}"
