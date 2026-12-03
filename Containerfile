@@ -33,6 +33,18 @@ RUN set -eux; \
     done; \
     test "${found_kernel}" -eq 1
 
+
+# informational
+RUN set -eux; \
+    echo "=== EFI package contents ==="; \
+    rpm -ql grub2-efi-x64-cdboot; \
+    echo "=== All installed EFI binaries ==="; \
+    find /boot /usr/lib /usr/share -type f \
+      \( -iname '*.efi' -o -iname 'grub*.efi' \) \
+      -print 2>/dev/null || true; \
+    echo "=== GRUB BIOS modules ==="; \
+    find /usr/lib/grub -maxdepth 3 -type d -print 2>/dev/null || true
+
 RUN set -eux; \
     mkdir -p /boot/efi; \
     efi_tree="$(find /usr/lib/efi -type d -name EFI -print -quit)"; \
