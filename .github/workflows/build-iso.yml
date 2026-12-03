@@ -53,7 +53,7 @@ jobs:
 
           echo "Disk space after cleanup:"
           df -h /
-          
+
       - name: Prepare isolated Podman storage
         shell: bash
         run: |
@@ -79,6 +79,30 @@ jobs:
           sudo df -h /var/tmp
           sudo du -sh /var/tmp/podman-vfs || true
 
+      - name: Diagnose runner storage
+        shell: bash
+        run: |
+          echo "=== Filesystem capacity ==="
+          df -h /
+          echo "=== Inode capacity ==="
+          df -i /
+          echo "=== Podman storage configuration ==="
+          sudo podman \
+            --root /var/tmp/podman-vfs \
+            --runroot /run/podman-vfs \
+            --storage-driver vfs \
+            info --debug
+
+      - name: Pull upstream image
+        env:
+          BASE_IMAGE: ${{ steps.base.outputs.image }}
+        run: |
+          sudo podman \
+            --root /var/tmp/podman-vfs \
+            --runroot /run/podman-vfs \
+            --storage-driver vfs \
+            pull "$BASE_IMAGE"
+            
       - name: Build and publish flattened live image
         env:
           BASE_IMAGE: ${{ steps.base.outputs.image }}
