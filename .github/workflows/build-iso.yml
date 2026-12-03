@@ -126,7 +126,7 @@ jobs:
 
       - name: Assemble bootable ISO with Titanoboa
         id: iso
-        uses: ublue-os/titanoboa@v0.2
+        uses: ublue-os/titanoboa@main
         with:
           image-ref: ${{ env.TITANOBOA_IMAGE }}
 
