@@ -37,7 +37,12 @@ RUN set -eux; \
 RUN set -eux; \
     test -s /boot/efi/EFI/centos/grubx64.efi; \
     test -s /boot/efi/EFI/centos/gcdx64.efi; \
-    test -d /usr/lib/grub/i386-pc
+    test -d /usr/lib/grub/i386-pc; \
+    install -d -m 0755 /boot/efi/EFI/BOOT; \
+    install -m 0644 \
+      /boot/efi/EFI/centos/grubx64.efi \
+      /boot/efi/EFI/BOOT/BOOTX64.EFI
+    
 
 # Basic live-session account and graphical boot. This is a temporary
 # test-session configuration, not an installed-system account.
