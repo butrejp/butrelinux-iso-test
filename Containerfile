@@ -55,32 +55,6 @@ RUN set -eux; \
 
 # Install the KDE bootc installer as a system Flatpak.
 # Add Flathub for desktop runtimes and TunaOS for the installer.
-RUN set -eux; \
-    flatpak remote-add \
-      --system \
-      --if-not-exists \
-      flathub \
-      https://dl.flathub.org/repo/flathub.flatpakrepo; \
-    flatpak remote-add \
-      --system \
-      --if-not-exists \
-      tuna-os \
-      https://tunaos.org/flatpak/tuna-os.flatpakrepo
-
-# Install the KDE runtime required by the installer, then the installer.
-RUN set -eux; \
-    flatpak install \
-      --system \
-      --noninteractive \
-      --assumeyes \
-      flathub \
-      org.kde.Platform//6.11; \
-    flatpak install \
-      --system \
-      --noninteractive \
-      --assumeyes \
-      tuna-os \
-      org.tunaos.InstallerKde
 
 # Install ButreLinux's installer configuration.
 COPY installer/images.json /etc/bootc-installer/images.json
