@@ -1,11 +1,8 @@
-label: BUTRELIVE
+label: BUTRELINUX
 grub2:
   default: 0
-  timeout: 8
+  timeout: 0
   entries:
-    - name: "ButreLinux Live"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=BUTRELIVE enforcing=0 rd.live.image"
-      initrd: "/images/pxeboot/initrd.img"
-    - name: "ButreLinux Live (basic graphics)"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=BUTRELIVE enforcing=0 rd.live.image nomodeset"
+    - name: "butrelinux"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=BUTRELINUX enforcing=0 rd.live.image"
       initrd: "/images/pxeboot/initrd.img"

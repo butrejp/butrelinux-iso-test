@@ -28,55 +28,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Select base image
-        id: base
-        shell: bash
-        run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "image=${{ inputs.base_image }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "image=ghcr.io/butrelinux/live:latest" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Free runner disk space
-        shell: bash
-        run: |
-          echo "Disk space before cleanup:"
-          df -h /
-
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /usr/local/share/boost
-
-          sudo apt-get clean
-          sudo rm -rf /var/lib/apt/lists/*
-
-          echo "Disk space after cleanup:"
-          df -h /
-
-      - name: Install Podman
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y podman
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@v9
 
       - name: Prepare isolated Podman storage
         run: |
           sudo mkdir -p /var/tmp/podman-overlay /run/podman-overlay
           sudo chmod 755 /var/tmp/podman-overlay /run/podman-overlay
-
-      - name: Authenticate Podman to GHCR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          printf '%s' "$GH_TOKEN" |
-            sudo podman \
-              --root /var/tmp/podman-overlay \
-              --runroot /run/podman-overlay \
-              --storage-driver overlay \
-              login ghcr.io \
-                --username "${GITHUB_ACTOR}" \
-                --password-stdin
 
       - name: Pull upstream image
         env:
@@ -88,17 +46,6 @@ jobs:
             --runroot /run/podman-overlay \
             --storage-driver overlay \
             pull "$BASE_IMAGE"
-
-      - name: Check storage after pull
-        shell: bash
-        run: |
-          sudo podman \
-            --root /var/tmp/podman-overlay \
-            --runroot /run/podman-overlay \
-            --storage-driver overlay \
-            info --format '{{.Store.GraphDriverName}}'
-          df -h /
-          df -i /
 
       - name: Build and publish flattened live image
         env:
