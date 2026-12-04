@@ -1,0 +1,33 @@
+
+{
+  "log_file": "/var/log/bootc-installer.log",
+  "distro_name": "ButreLinux",
+  "distro_logo": "computer",
+  "welcome_title": "Welcome to ButreLinux",
+  "steps": {
+    "conn-check": {
+      "template": "conn-check"
+    },
+    "welcome": {
+      "template": "welcome"
+    },
+    "disk": {
+      "template": "disk"
+    },
+    "slurp": {
+      "template": "slurp"
+    },
+    "encryption": {
+      "template": "encryption"
+    },
+    "image": {
+      "template": "image"
+    },
+    "user": {
+      "template": "user"
+    },
+    "qr_companion": {
+      "template": "qr_companion"
+    }
+  }
+}

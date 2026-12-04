@@ -1,0 +1,73 @@
+{
+  "default_image": "ghcr.io/butrelinux/lts:latest",
+  "fallback_flatpaks": [],
+  "images": [
+    {
+      "name": "ButreLinux",
+      "needs_user_creation": true,
+      "bootloader": "grub2",
+      "filesystem": "xfs",
+      "children": [
+        {
+          "name": "Standard",
+          "subtitle": "CentOS Stream 10",
+          "children": [
+            {
+              "name": "LTS",
+              "imgref": "ghcr.io/butrelinux/lts:latest",
+              "desc": "Stock CentOS Stream 10 kernel 6.12. No additional kernel modules or NVIDIA support."
+            }
+          ]
+        },
+        {
+          "name": "CachyOS LTO",
+          "subtitle": "Link-time-optimized kernel",
+          "children": [
+            {
+              "name": "LTO",
+              "imgref": "ghcr.io/butrelinux/lto:latest",
+              "desc": "Tracks the bieszczaders/kernel-cachyos-lto kernel."
+            },
+            {
+              "name": "LTO NVIDIA",
+              "imgref": "ghcr.io/butrelinux/lto-nvidia:latest",
+              "desc": "CachyOS LTO kernel with NVIDIA support."
+            }
+          ]
+        },
+        {
+          "name": "ELRepo",
+          "subtitle": "Kernel-ML",
+          "children": [
+            {
+              "name": "Kernel-ML",
+              "imgref": "ghcr.io/butrelinux/ml:latest",
+              "desc": "Tracks the ELRepo kernel-ml for fast kernel updates."
+            },
+            {
+              "name": "Kernel-ML NVIDIA",
+              "imgref": "ghcr.io/butrelinux/ml-nvidia:latest",
+              "desc": "ELRepo kernel-ml with NVIDIA support."
+            }
+          ]
+        },
+        {
+          "name": "Hyperscale",
+          "subtitle": "CentOS Hyperscale SIG kernel",
+          "children": [
+            {
+              "name": "Hyperscale",
+              "imgref": "ghcr.io/butrelinux/hyperscale:latest",
+              "desc": "Tracks the CentOS Hyperscale SIG kernel."
+            },
+            {
+              "name": "Hyperscale NVIDIA",
+              "imgref": "ghcr.io/butrelinux/hyperscale-nvidia:latest",
+              "desc": "CentOS Hyperscale SIG kernel with NVIDIA support."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
