@@ -54,12 +54,27 @@ RUN set -eux; \
     systemctl mask bootloader-update.service
 
 # Install the KDE bootc installer as a system Flatpak.
+# Add Flathub for desktop runtimes and TunaOS for the installer.
 RUN set -eux; \
     flatpak remote-add \
       --system \
       --if-not-exists \
+      flathub \
+      https://dl.flathub.org/repo/flathub.flatpakrepo; \
+    flatpak remote-add \
+      --system \
+      --if-not-exists \
       tuna-os \
-      https://tunaos.org/flatpak/tuna-os.flatpakrepo; \
+      https://tunaos.org/flatpak/tuna-os.flatpakrepo
+
+# Install the KDE runtime required by the installer, then the installer.
+RUN set -eux; \
+    flatpak install \
+      --system \
+      --noninteractive \
+      --assumeyes \
+      flathub \
+      org.kde.Platform//6.11; \
     flatpak install \
       --system \
       --noninteractive \
