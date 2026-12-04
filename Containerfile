@@ -8,6 +8,7 @@ USER 0
 
 RUN dnf -y install \
       dracut-live \
+      flatpak \
       grub2-efi-x64-cdboot \
       grub2-pc-modules \
       xorriso \
@@ -33,7 +34,6 @@ RUN set -eux; \
     done; \
     test "${found_kernel}" -eq 1
 
-
 RUN set -eux; \
     test -s /boot/efi/EFI/centos/grubx64.efi; \
     test -s /boot/efi/EFI/centos/gcdx64.efi; \
@@ -42,7 +42,6 @@ RUN set -eux; \
     install -m 0644 \
       /boot/efi/EFI/centos/grubx64.efi \
       /boot/efi/EFI/BOOT/BOOTX64.EFI
-    
 
 RUN set -eux; \
     dnf -y install livesys-scripts; \
@@ -53,5 +52,49 @@ RUN set -eux; \
     systemctl enable sddm.service; \
     systemctl set-default graphical.target; \
     systemctl mask bootloader-update.service
+
+# Install the KDE bootc installer as a system Flatpak.
+RUN set -eux; \
+    flatpak remote-add \
+      --system \
+      --if-not-exists \
+      tuna-os \
+      https://tunaos.org/flatpak/tuna-os.flatpakrepo; \
+    flatpak install \
+      --system \
+      --noninteractive \
+      --assumeyes \
+      tuna-os \
+      org.tunaos.InstallerKde
+
+# Install ButreLinux's installer configuration.
+COPY installer/images.json /etc/bootc-installer/images.json
+COPY installer/recipe.json /etc/bootc-installer/recipe.json
+
+# Start the installer automatically when the live Plasma session starts.
+RUN set -eux; \
+    install -d -m 0755 /etc/xdg/autostart; \
+    printf '%s\n' \
+      '[Desktop Entry]' \
+      'Name=ButreLinux Installer' \
+      'Comment=Install ButreLinux' \
+      'Exec=flatpak run --env=BOOTC_CUSTOM_RECIPE=/run/host/etc/bootc-installer/recipe.json org.tunaos.InstallerKde' \
+      'Icon=computer' \
+      'Type=Application' \
+      'X-GNOME-Autostart-enabled=true' \
+      > /etc/xdg/autostart/butrelinux-installer.desktop
+
+# Permit the live user to run the installer's privileged backend.
+RUN set -eux; \
+    install -d -m 0755 /etc/polkit-1/rules.d; \
+    printf '%s\n' \
+      'polkit.addRule(function(action, subject) {' \
+      '    if ((action.id === "org.bootcos.Installer.install" ||' \
+      '         action.id === "org.freedesktop.policykit.exec") &&' \
+      '        subject.user === "liveuser" && subject.local) {' \
+      '        return polkit.Result.YES;' \
+      '    }' \
+      '});' \
+      > /etc/polkit-1/rules.d/99-live-installer.rules
 
 COPY iso.yaml /usr/lib/bootc-image-builder/iso.yaml
